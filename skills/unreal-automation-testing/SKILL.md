@@ -1,6 +1,6 @@
 ---
 name: unreal-automation-testing
-description: 어떤 언리얼(UE5, Windows) 프로젝트든 빌드+자동화 테스트 세팅, 테스트 코드 작성, 헤드리스 실행, 패키지 검증을 할 때 사용. 특정 프로젝트에 묶이지 않은 범용 절차.
+description: "언리얼(UE5, Windows) 프로젝트의 빌드+자동화 테스트 세팅, 테스트 코드 작성, 헤드리스 실행, 패키지 검증 범용 절차. 트리거: 언리얼 테스트, 자동화 테스트, 빌드 테스트, BuildAndTest, 테스트 코드 작성, 패키지 검증, 에디터 닫고 빌드. Use for Unreal Engine build and automation testing in any project: UE5 automation test, UnrealEditor-Cmd, Automation RunTests, IMPLEMENT_SIMPLE_AUTOMATION_TEST, latent test, PIE test, headless test, BuildCookRun, packaged build smoke test."
 ---
 
 # 언리얼 자동화 테스트 범용 가이드
