@@ -1,0 +1,25 @@
+{
+  "name": "unreal-automation-testing",
+  "version": "1.0.0",
+  "description": "Claude Code skill: Unreal Engine 5 (Windows) build + automation testing workflow (Korean, with English triggers)",
+  "bin": {
+    "unreal-automation-testing": "bin/install.js"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": ["claude-code", "claude", "skill", "unreal-engine", "ue5", "automation-testing", "unreal"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YYH96/unreal-automation-testing.git"
+  },
+  "homepage": "https://github.com/YYH96/unreal-automation-testing#readme",
+  "author": "YYH96",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.7"
+  }
+}

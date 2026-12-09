@@ -22,6 +22,15 @@ skills/unreal-automation-testing/
 
 ## 설치
 
+### 방법 0. npx 한 줄 (Node.js 필요)
+
+```bat
+npx unreal-automation-testing             REM 모든 프로젝트에서 쓰기 (~/.claude/skills)
+npx unreal-automation-testing --project   REM 현재 프로젝트에서만 쓰기 (./.claude/skills)
+npx unreal-automation-testing@latest --force   REM 새 버전으로 업데이트
+npx unreal-automation-testing --uninstall REM 삭제
+```
+
 ### 방법 1. 스킬 폴더 복사 (가장 간단)
 
 ```bat
