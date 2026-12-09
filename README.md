@@ -25,7 +25,7 @@ skills/unreal-automation-testing/
 ### 방법 1. 스킬 폴더 복사 (가장 간단)
 
 ```bat
-git clone <이 저장소 주소>
+git clone https://github.com/YYH96/unreal-automation-testing.git
 REM 모든 프로젝트에서 쓰기
 xcopy /E /I unreal-automation-testing\skills\unreal-automation-testing "%USERPROFILE%\.claude\skills\unreal-automation-testing"
 REM 또는 한 프로젝트에서만 쓰기 (프로젝트 루트에서)
@@ -37,7 +37,7 @@ xcopy /E /I unreal-automation-testing\skills\unreal-automation-testing ".claude\
 Claude Code 에서:
 
 ```
-/plugin marketplace add <GitHub 사용자>/unreal-automation-testing
+/plugin marketplace add YYH96/unreal-automation-testing
 /plugin install unreal-automation-testing@unreal-automation-testing
 ```
 
