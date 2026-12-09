@@ -1,0 +1,11 @@
+{
+  "name": "unreal-automation-testing",
+  "owner": { "name": "unreal-automation-testing" },
+  "plugins": [
+    {
+      "name": "unreal-automation-testing",
+      "source": "./",
+      "description": "언리얼(UE5, Windows) 빌드+자동화 테스트 스킬"
+    }
+  ]
+}

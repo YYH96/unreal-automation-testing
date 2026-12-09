@@ -1,0 +1,5 @@
+{
+  "name": "unreal-automation-testing",
+  "description": "언리얼(UE5, Windows) 프로젝트용 빌드+자동화 테스트 세팅, 테스트 작성, 헤드리스 실행, 패키지 검증 스킬",
+  "version": "1.0.0"
+}
