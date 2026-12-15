@@ -17,6 +17,24 @@ description: "언리얼(UE5, Windows) 프로젝트의 빌드+자동화 테스트
 4. 이미 빌드/테스트 스크립트가 있으면 **복사해서 경로만 바꾸지 말고** 내용을 읽고 단계별로 이해한 뒤 새 프로젝트에 맞게 다시 만든다.
 5. 테스트 폴더: 기본은 `Source\<Project>\DevelopTest\` (게임 모듈 안이라 Build.cs 수정 없이 같이 빌드). 프로젝트 지침에 다른 위치가 있으면 따른다.
 
+### 0-1. 자동 세팅 (사용자에게 시키지 말고 직접 한다)
+
+프로젝트 루트의 `CLAUDE.md` 에 `<!-- unreal-automation-testing:begin -->` 표시가 없으면 아직 세팅이 안 된 프로젝트다.
+이 스킬을 쓰게 되면 다른 작업 전에 먼저 세팅한다. (npx 설치나 플러그인 훅이 이미 했으면 표시가 있으므로 건너뜀)
+
+1. 프로젝트 루트(`.uproject` 가 있는 폴더)에서 `node "<이 스킬 폴더>/scripts/setup.js"` 실행.
+   이미 있는 파일은 건드리지 않고, 아래 세 가지를 만든다.
+   - `.uproject` 옆 `BuildAndTest.bat` (`templates/BuildAndTest.bat` 복사, UTF-8 BOM 없음 + CRLF)
+   - `Source/<모듈>/DevelopTest/<Project>SmokeTest.cpp` (테스트 이름 `<Project>.Smoke.Setup`)
+   - `CLAUDE.md` 끝에 1장 작업 규칙 블록 (`<!-- unreal-automation-testing:begin/end -->` 사이)
+2. `node` 가 없으면 위 세 가지를 직접 같은 내용으로 만든다. 스모크 테스트는 4-1 의 단순 테스트 형식이고,
+   환경변수 `UAT_SMOKE_EXPECT_FAIL=1` 일 때 `AddError` 로 일부러 실패하게 한다.
+3. 확인 (2장 절차대로 에디터를 저장·종료한 뒤):
+   - `BuildAndTest.bat` → 처음 세 줄의 프로젝트 / 엔진 / 타깃이 맞는지, 결과 0 인지.
+   - `cmd /c "set UAT_SMOKE_EXPECT_FAIL=1&& BuildAndTest.bat <Project>.Smoke NOBUILD"` → 결과 1 인지 (실패 경로).
+   - 감지가 틀리면(코드 4) bat 맨 위 설정 블록의 `PROJECT` / `ENGINE` / `TARGET` 을 채운다.
+4. 무엇을 만들었는지, 확인 결과가 어땠는지 사용자에게 보고한다.
+
 ## 1. 작업 규칙 (프로젝트 지침에 붙여 넣기용)
 
 ```text
@@ -67,7 +85,7 @@ description: "언리얼(UE5, Windows) 프로젝트의 빌드+자동화 테스트
 
 ### 3-4. 범용 스크립트 (`.uproject` 옆에 저장, 값은 자동 감지)
 
-같은 내용이 이 스킬 폴더의 `templates/BuildAndTest.bat` 에 있다 (UTF-8 BOM 없음, CRLF). 새 프로젝트에는 이 파일을 `.uproject` 옆에 두고, 내용을 읽어 설정 블록만 필요하면 채운다.
+같은 내용이 이 스킬 폴더의 `templates/BuildAndTest.bat` 에 있다 (UTF-8 BOM 없음, CRLF). 새 프로젝트에는 0-1 자동 세팅이 이 파일을 `.uproject` 옆에 둔다. 감지가 틀릴 때만 설정 블록을 채운다.
 
 ```bat
 @echo off

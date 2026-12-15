@@ -1,0 +1,17 @@
+{
+  "description": "언리얼 프로젝트를 열면 BuildAndTest.bat, 스모크 테스트, CLAUDE.md 작업 규칙을 한 번 자동으로 만든다",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/unreal-automation-testing/scripts/setup.js\" --hook",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
