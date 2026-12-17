@@ -9,6 +9,8 @@
 skills/unreal-automation-testing/
   SKILL.md                    스킬 본문 (절차, 규칙, 테스트 작성법)
   templates/BuildAndTest.bat  범용 빌드+테스트 스크립트 (.uproject / 엔진 / 타깃 자동 감지)
+  scripts/setup.js            프로젝트 자동 세팅 (bat 복사, 스모크 테스트, CLAUDE.md 규칙)
+hooks/hooks.json              플러그인용 SessionStart 훅 (프로젝트를 열면 자동 세팅)
 .claude-plugin/               플러그인으로 설치할 때 쓰는 정보
 ```
 
@@ -29,6 +31,7 @@ npx unreal-automation-testing
 ```
 
 이 한 줄이면 `~/.claude/skills/unreal-automation-testing` 에 설치되고 모든 프로젝트에서 쓸 수 있어요.
+언리얼 프로젝트 폴더에서 실행하면 그 프로젝트 세팅까지 한 번에 끝납니다.
 
 <details>
 <summary>추가 옵션 (필요할 때만)</summary>
@@ -36,7 +39,9 @@ npx unreal-automation-testing
 | 하고 싶은 것 | 명령 |
 |---|---|
 | 현재 프로젝트에만 설치 (`./.claude/skills`) | `npx unreal-automation-testing --project` |
-| 새 버전으로 업데이트 | `npx unreal-automation-testing@latest --force` |
+| 새 버전으로 업데이트 (프로젝트 폴더에서 하면 CLAUDE.md 규칙도 최신으로) | `npx unreal-automation-testing@latest --update` |
+| 프로젝트 세팅만 (스킬 설치 없이) | `npx unreal-automation-testing --setup` |
+| 자동 세팅 없이 설치만 | `npx unreal-automation-testing --no-setup` |
 | 삭제 | `npx unreal-automation-testing --uninstall` |
 
 </details>
@@ -66,12 +71,38 @@ Claude Code 에서:
 
 claude.ai 의 스킬 설정에서 `SKILL.md` 내용으로 새 스킬을 만들면 됩니다.
 
-## 새 프로젝트에 적용하는 순서
+## 새 프로젝트에 적용하기 (자동)
 
-1. `templates/BuildAndTest.bat` 을 `.uproject` 옆에 둡니다. (UTF-8 BOM 없음, CRLF 유지)
-2. 에디터를 닫고 `BuildAndTest.bat` 실행 → 처음 세 줄의 프로젝트 / 엔진 / 타깃이 맞는지 확인합니다.
-3. `Source\<Project>\DevelopTest\` 에 스모크 테스트를 하나 넣고 성공(0)과 실패(1)가 둘 다 제대로 나오는지 확인합니다.
-4. `SKILL.md` 1장의 작업 규칙을 프로젝트 지침(CLAUDE.md 등)에 붙여 넣습니다.
+따로 파일을 옮기거나 붙여 넣을 필요 없습니다. 아래 셋 중 어느 경로로든 프로젝트가 자동으로 세팅됩니다.
+
+| 설치 방법 | 언제 세팅되나 |
+|---|---|
+| npx | **프로젝트 폴더(`.uproject` 있는 곳, 또는 그 바로 위 저장소 루트)에서** `npx unreal-automation-testing` 를 실행하는 순간 |
+| 플러그인 | 언리얼 프로젝트 폴더에서 Claude Code 를 처음 켤 때 (SessionStart 훅, Node.js 필요) |
+| 폴더 복사 / 그 외 | Claude 에게 언리얼 빌드·테스트 관련 일을 처음 시킬 때 스킬이 먼저 세팅 |
+
+자동으로 만들어지는 것 (이미 있는 파일은 건드리지 않음):
+
+- `.uproject` 옆 `BuildAndTest.bat` (UTF-8 BOM 없음, CRLF, 프로젝트/엔진/타깃 자동 감지)
+- `Source\<모듈>\DevelopTest\<Project>SmokeTest.cpp` 스모크 테스트 (`<Project>.Smoke.Setup`)
+- `CLAUDE.md` 끝에 작업 규칙 블록 (`<!-- unreal-automation-testing:begin -->` ~ `end`)
+
+`CLAUDE.md` 에 이 블록이 있으면 세팅된 프로젝트로 보고 다시 하지 않습니다.
+`.uproject` 가 저장소 바로 아래 하위 폴더(예: `Game\MyGame.uproject`)에 있으면 `BuildAndTest.bat` 과 스모크 테스트는 그 폴더에, `CLAUDE.md` 규칙은 저장소 루트에 만듭니다.
+스킬을 업데이트해 규칙이 바뀌었으면 `npx unreal-automation-testing@latest --update` 로 표시 블록 안만 새로 씁니다 (블록 밖 내용은 그대로).
+이미 설치한 뒤 다른 프로젝트를 세팅하려면 그 프로젝트 폴더에서 `npx unreal-automation-testing --setup` 을 실행하거나 Claude 에게 "언리얼 테스트 세팅해줘" 라고 하면 됩니다.
+자동 세팅을 원하지 않으면 npx 에 `--no-setup` 을 붙이세요.
+
+세팅 뒤 확인 (에디터를 닫고, Claude 에게 맡겨도 됩니다):
+
+```bat
+BuildAndTest.bat
+REM → 처음 세 줄의 프로젝트 / 엔진 / 타깃이 맞는지, 결과 0
+cmd /c "set UAT_SMOKE_EXPECT_FAIL=1&& BuildAndTest.bat <Project>.Smoke NOBUILD"
+REM → 결과 1 (실패도 제대로 잡히는지)
+```
+
+블루프린트 전용 프로젝트는 C++ 클래스가 없어 스모크 테스트를 만들지 않습니다. 에디터에서 C++ 클래스를 하나 추가한 뒤 다시 세팅하세요.
 
 ## 종료코드
 
@@ -83,6 +114,14 @@ claude.ai 의 스킬 설정에서 `SKILL.md` 내용으로 새 스킬을 만들�
 | 3 | 리포트(index.json) 없음 |
 | 4 | 프로젝트/엔진 경로 감지 실패 |
 | 그 외 | 빌드 또는 엔진이 돌려준 코드 |
+
+## 개발 / 테스트
+
+```
+npm test
+```
+
+`test/setup.test.js` 는 자동 세팅과 npx 설치기를, `test/bat.test.js` 는 Windows 에서 `BuildAndTest.bat` 을 실제 cmd 로 돌려 감지 실패(4), 빌드 실패 코드 전달, 공백 경로를 확인합니다 (엔진 없이 가짜 Build.bat 사용). GitHub Actions 가 Ubuntu 와 Windows 에서 둘 다 돌립니다.
 
 ## 라이선스
 
