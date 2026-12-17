@@ -22,11 +22,13 @@ description: "언리얼(UE5, Windows) 프로젝트의 빌드+자동화 테스트
 프로젝트 루트의 `CLAUDE.md` 에 `<!-- unreal-automation-testing:begin -->` 표시가 없으면 아직 세팅이 안 된 프로젝트다.
 이 스킬을 쓰게 되면 다른 작업 전에 먼저 세팅한다. (npx 설치나 플러그인 훅이 이미 했으면 표시가 있으므로 건너뜀)
 
-1. 프로젝트 루트(`.uproject` 가 있는 폴더)에서 `node "<이 스킬 폴더>/scripts/setup.js"` 실행.
-   이미 있는 파일은 건드리지 않고, 아래 세 가지를 만든다.
+1. 작업 폴더(저장소 루트)에서 `node "<이 스킬 폴더>/scripts/setup.js"` 실행. `.uproject` 가 바로 아래
+   하위 폴더에 하나만 있으면(예: `Game/MyGame.uproject`) 그 프로젝트를 쓴다. 여러 개면 건너뛰므로 해당 프로젝트 폴더를
+   인자로 준다. 이미 있는 파일은 건드리지 않고, 아래 세 가지를 만든다.
    - `.uproject` 옆 `BuildAndTest.bat` (`templates/BuildAndTest.bat` 복사, UTF-8 BOM 없음 + CRLF)
    - `Source/<모듈>/DevelopTest/<Project>SmokeTest.cpp` (테스트 이름 `<Project>.Smoke.Setup`)
-   - `CLAUDE.md` 끝에 1장 작업 규칙 블록 (`<!-- unreal-automation-testing:begin/end -->` 사이)
+   - 작업 폴더의 `CLAUDE.md` 끝에 1장 작업 규칙 블록 (`<!-- unreal-automation-testing:begin/end -->` 사이, 기존 줄바꿈에 맞춤)
+   - 스킬이 업데이트돼 규칙이 바뀌었으면 `node "<이 스킬 폴더>/scripts/setup.js" --update` 로 블록 안만 새로 쓴다.
 2. `node` 가 없으면 위 세 가지를 직접 같은 내용으로 만든다. 스모크 테스트는 4-1 의 단순 테스트 형식이고,
    환경변수 `UAT_SMOKE_EXPECT_FAIL=1` 일 때 `AddError` 로 일부러 실패하게 한다.
 3. 확인 (2장 절차대로 에디터를 저장·종료한 뒤):

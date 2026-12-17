@@ -6,6 +6,7 @@
 //   --uninstall  설치된 스킬 삭제
 //   --no-setup   현재 폴더가 언리얼 프로젝트여도 자동 세팅을 하지 않음
 //   --setup      스킬 설치 없이 현재 폴더 프로젝트 세팅만
+//   --update     스킬을 새 버전으로 바꾸고, 현재 폴더 프로젝트의 CLAUDE.md 작업 규칙도 최신으로
 'use strict';
 
 const fs = require('fs');
@@ -16,7 +17,7 @@ const SKILL = 'unreal-automation-testing';
 const args = new Set(process.argv.slice(2));
 
 if (args.has('-h') || args.has('--help')) {
-  console.log(`사용법: npx ${SKILL} [--project] [--force] [--uninstall] [--no-setup] [--setup]
+  console.log(`사용법: npx ${SKILL} [--project] [--force] [--uninstall] [--no-setup] [--setup] [--update]
   (옵션 없음)   ~/.claude/skills/${SKILL} 에 설치 (모든 프로젝트에서 사용)
                 현재 폴더에 .uproject 가 있으면 프로젝트 자동 세팅까지 함
                 (BuildAndTest.bat, 스모크 테스트, CLAUDE.md 작업 규칙)
@@ -24,7 +25,9 @@ if (args.has('-h') || args.has('--help')) {
   --force       이미 있으면 덮어쓰기
   --uninstall   설치된 스킬 삭제
   --no-setup    프로젝트 자동 세팅을 하지 않음
-  --setup       스킬은 설치하지 않고 현재 폴더 프로젝트 세팅만`);
+  --setup       스킬은 설치하지 않고 현재 폴더 프로젝트 세팅만
+  --update      스킬을 새 버전으로 바꾸고 (= --force), 현재 폴더 프로젝트의
+                CLAUDE.md 작업 규칙 블록도 최신 내용으로 다시 씀`);
   process.exit(0);
 }
 
@@ -33,7 +36,7 @@ const base = args.has('--project')
   : path.join(os.homedir(), '.claude', 'skills');
 const dest = path.join(base, SKILL);
 const src = path.join(__dirname, '..', 'skills', SKILL);
-const { setup, report } = require(path.join(src, 'scripts', 'setup.js'));
+const { setup, update, report } = require(path.join(src, 'scripts', 'setup.js'));
 
 // 현재 폴더가 언리얼 프로젝트면 BuildAndTest.bat / 스모크 테스트 / CLAUDE.md 규칙을 만든다
 function setupProject() {
@@ -48,7 +51,15 @@ function setupProject() {
   console.log(report(r, root));
 }
 
+function updateProject() {
+  const u = update(process.cwd());
+  if (u.skipped) { console.log(`(작업 규칙 업데이트 건너뜀: ${u.skipped})`); return false; }
+  console.log(u.changed ? 'CLAUDE.md 작업 규칙을 최신 내용으로 바꿨습니다.' : 'CLAUDE.md 작업 규칙이 이미 최신입니다.');
+  return true;
+}
+
 if (args.has('--setup')) { setupProject(); process.exit(0); }
+if (args.has('--update')) args.add('--force');
 
 if (args.has('--uninstall')) {
   if (!fs.existsSync(dest)) { console.log(`설치된 스킬이 없습니다: ${dest}`); process.exit(0); }
@@ -77,4 +88,9 @@ if (!fs.existsSync(dest)) {
   console.log('Claude Code 를 다시 시작하면 스킬이 보입니다.');
 }
 
-if (!args.has('--no-setup')) setupProject();
+if (args.has('--update')) {
+  // 세팅된 프로젝트면 규칙만 갱신, 아니면 평소처럼 세팅
+  if (!updateProject() && !args.has('--no-setup')) setupProject();
+} else if (!args.has('--no-setup')) {
+  setupProject();
+}

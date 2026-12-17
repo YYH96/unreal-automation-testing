@@ -5,13 +5,24 @@
   "bin": {
     "unreal-automation-testing": "bin/install.js"
   },
+  "scripts": {
+    "test": "node --test"
+  },
   "files": [
     "bin/",
     "skills/",
     "README.md",
     "LICENSE"
   ],
-  "keywords": ["claude-code", "claude", "skill", "unreal-engine", "ue5", "automation-testing", "unreal"],
+  "keywords": [
+    "claude-code",
+    "claude",
+    "skill",
+    "unreal-engine",
+    "ue5",
+    "automation-testing",
+    "unreal"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/YYH96/unreal-automation-testing.git"
